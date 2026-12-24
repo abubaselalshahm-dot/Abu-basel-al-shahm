@@ -84,10 +84,19 @@ function renderCustomersList(){
   });
 
   var html = '';
-  html += '<div class="header">';
-  html += '  <div class="header-top"><div class="brand">'+(state.storeName?escapeHtml(state.storeName):'CashBook')+syncBadge()+'</div><div style="display:flex;gap:8px;align-items:center;'+currencyToggleBtn()+'<div class="icon-btn" id="openCalc" title="'+t('calc')+'">🧮</div>'+hamburgerBtn()+'</div></div>';
-  html += renderTabs();
-  html += '</div>';
+  // نحسب كل الأرصدة مرة وحدة
+  var bals = {}, last = {}, owed = 0, credit = 0, debtors = 0;
+  state.customers.forEach(function(c){ bals[c.id] = 0; });
+  state.transactions.forEach(function(t){
+    if(!(t.customerId in bals)) return;
+    bals[t.customerId] += (t.type === 'out' ? txTotal(t) : -txTotal(t));
+    if(!last[t.customerId] || t.createdAt > last[t.customerId]) last[t.customerId] = t.createdAt;
+  });
+  Object.keys(bals).forEach(function(id){ if(bals[id] > 0){ owed += bals[id]; debtors++; } else credit -= bals[id]; });
+
+  html += '<div class="top-bar"><div class="brand">'+(state.storeName?escapeHtml(state.storeName):'CashBook')+'</div><div class="top-actions">'+syncBadge()+'<button class="icon-btn" id="openCalc" title="'+t('calc')+'">'+icon('calc')+'</button></div></div>';
+  html += '<div class="summary-card"><div class="stat-label">إلك عند الزباين</div><div class="stat-value owed">'+formatMoney(owed)+'</div>';
+  html += '<div class="summary-foot"><span>عدد المديونين: <b>'+debtors+'</b></span><span>عليك للزباين: <b class="c-in">'+fmt(credit)+'</b></span></div></div>';
   html += activityBannerHtml();
   if(dueToday.length){
     html += '<div style="margin:12px 20px 0;padding:10px 14px;background:rgba(227,132,85,0.12);border:1px solid rgba(227,132,85,0.4);border-radius:10px;font-size:12.5px;color:var(--debt);">';
@@ -107,7 +116,7 @@ function renderCustomersList(){
     html += '<input class="search" id="filterAmountInput" type="text" data-money inputmode="numeric" placeholder="0" value="'+(state.filterAmount?fmtRaw(state.filterAmount):'')+'" style="max-width:120px;">';
   }
   html += '</div>';
-  if(state.listFilter === 'debt' || state.listFilter === 'above'){
+  if(state.listFilter === 'above' || (state.listFilter === 'debt' && q)){
     var debtSum = 0; list.forEach(function(c){ var b = customerBalance(c.id); if(b > 0) debtSum += b; });
     html += '<div style="margin:0 20px 10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;"><span style="color:var(--ink-dim);">'+(state.lang==='en'?'Total owed':'مجموع المدينين')+'</span><b class="display" style="color:var(--debt);font-size:16px;">'+formatMoney(debtSum)+'</b></div>';
   }
@@ -119,14 +128,14 @@ function renderCustomersList(){
   } else {
     html += '<div class="list">';
     list.forEach(function(c){
-      var bal = customerBalance(c.id);
+      var bal = bals[c.id];
       var balClass = bal > 0 ? 'owed' : (bal < 0 ? 'clear' : '');
       var subLabel = bal > 0 ? t('due') : (bal < 0 ? t('creditBal') : t('settled'));
-      html += '<div class="customer-card" data-open="'+c.id+'">';
-      html += '  <div class="customer-info"><div class="customer-name">#'+customerNumber(c.id)+' — '+escapeHtml(c.name)+'</div><div class="chips">';
-      html += codeChipHtml(c, 'mtn');
-      html += codeChipHtml(c, 'syr');
-      html += '  </div></div>';
+      html += '<div class="customer-card" data-open="'+c.id+'">'+avatar(c.name);
+      html += '  <div class="customer-info"><div class="customer-name">'+escapeHtml(c.name)+'</div><div class="customer-sub">#'+customerNumber(c.id)+' · '+lastMoveLabel(last[c.id])+'</div>';
+      var codes = codeChipHtml(c, 'mtn') + codeChipHtml(c, 'syr');
+      if(codes) html += '<div class="chips">'+codes+'</div>';
+      html += '  </div>';
       html += '  <div class="customer-balance '+balClass+'">'+formatMoney(bal)+'<span class="sub">'+subLabel+'</span></div>';
       html += '</div>';
     });
@@ -144,65 +153,58 @@ function renderCustomerDetail(){
   var txs = customerTx(c.id);
 
   var html = '';
-  html += '<div class="detail-header">';
-  html += '  <div class="back-row"><button class="back-btn" id="backBtn">→ رجوع</button></div>';
-  html += '  <div class="detail-name">#'+customerNumber(c.id)+' — '+escapeHtml(c.name)+'</div>';
-  html += '  <div class="detail-chips">';
-  html += codeChipHtml(c, 'mtn');
-  html += codeChipHtml(c, 'syr');
-  html += '  </div>';
-  html += '  <div class="detail-balance-row">';
-  html += '    <div><div class="stat-label">الرصيد الحالي</div><div class="stat-value '+balClass+'" style="font-size:26px;">'+formatMoney(bal)+' '+currencyToggleBtn()+'</div></div>';
-  html += '    <div class="detail-links"><button class="icon-btn" id="zeroBalanceBtn" title="تصفير الحساب" style="width:auto;padding:0 10px;height:34px;font-size:12px;font-weight:700;">تصفير</button><button class="icon-btn" id="openCustomerMenu" title="خيارات" style="width:34px;height:34px;font-size:18px;">⋮</button></div>';
-  html += '  </div>';
-  html += '</div>';
-
-  html += '<div class="tx-form">';
-  html += '  <div class="tx-form-title" style="display:flex;justify-content:space-between;align-items:center;"><span>إضافة حركة جديدة</span>'+(state.txFormOpen?'<button class="link-btn" id="closeTxForm" style="font-size:17px;">✕</button>':'')+'</div>';
-  html += '  <div class="toggle-row">';
-  html += '    <div class="toggle-opt '+(state.txFormOpen && state.txType==='out'?'active-out':'')+'" data-tx-type="out">منصرف</div>';
-  html += '    <div class="toggle-opt '+(state.txFormOpen && state.txType==='in'?'active-in':'')+'" data-tx-type="in">وارد</div>';
-  html += '  </div>';
-  if(state.txFormOpen){
-    if(state.txType === 'out'){
-      html += '  <div class="field"><label>التصنيف</label>'+categoryGridHtml(state.txNetwork, 'cat-select')+'</div>';
-      html += '  <div class="field"><label>الوصف</label><input id="txDesc" placeholder="وصف العملية"></div>';
-      html += '  <div class="row2">';
-      html += '    <div class="field"><label>المبلغ</label><input id="txBase" type="text" inputmode="numeric" data-money placeholder="0"></div>';
-      html += '    <div class="field"><label>الزيادة (اختياري)</label><input id="txMarkup" type="text" inputmode="numeric" data-money placeholder="0"></div>';
-      html += '  </div>';
-    } else {
-      html += '  <div class="field"><label>الوصف</label><input id="txDesc" placeholder="وصف العملية"></div>';
-      html += '  <div class="field"><label>المبلغ</label><input id="txBase" type="text" inputmode="numeric" data-money placeholder="0"></div>';
-    }
-    html += '  <button class="btn btn-accent" id="addTxBtn">حفظ الحركة</button>';
-  }
+  html += '<div class="detail-top"><button class="back-btn" id="backBtn">→ رجوع</button><button class="icon-btn" id="openCustomerMenu" title="خيارات">'+icon('dots')+'</button></div>';
+  html += '<div class="detail-hero">'+avatar(c.name,'big')+'<div class="detail-name">'+escapeHtml(c.name)+' <span class="detail-num">#'+customerNumber(c.id)+'</span></div>';
+  html += '  <div class="stat-value '+balClass+'">'+formatMoney(bal)+'</div>';
+  html += '  <div class="stat-label">'+(bal > 0 ? 'مستحق عليه' : (bal < 0 ? 'رصيد لصالحه' : 'الحساب مسدد'))+'</div>';
+  html += '  <div class="detail-chips">'+codeChipHtml(c, 'mtn')+codeChipHtml(c, 'syr')+'</div></div>';
+  html += '<div class="quick-row">';
+  html += '  <button class="quick-btn" data-cust="statement">'+icon('file')+'كشف</button>';
+  html += '  <button class="quick-btn" data-cust="whatsapp">'+icon('chat')+'واتساب</button>';
+  html += '  <button class="quick-btn" data-cust="followup">'+icon('bell')+'متابعة</button>';
+  html += '  <button class="quick-btn" id="zeroBalanceBtn">'+icon('check')+'تصفير</button>';
   html += '</div>';
 
   html += '<div class="tx-list">';
   if(txs.length === 0){
     html += '<div class="empty">ما في حركات مسجلة لهاد الزبون بعد.</div>';
   } else {
-    html += '<div class="section-label">سجل الحركات (اضغط على أي حركة للتعديل)</div>';
     var running = 0; var rows = [];
     txs.forEach(function(t){
       var total = txTotal(t);
       running += (t.type === 'out' ? total : -total);
       rows.push({t:t, running:running, total:total});
     });
+    var lastDay = '';
     rows.reverse().forEach(function(r){
-      var t = r.t;
-      var d = new Date(t.createdAt);
-      var dateStr = formatDateTime(d);
-      html += '<div class="tx-item" data-edit-tx="'+t.id+'">';
-      html += '  <div class="tx-left"><div class="tx-desc">#'+txNumber(t.id)+' — '+escapeHtml(t.description || (t.type==='out'?'منصرف':'وارد'))+'</div>';
-      html += '  <div class="tx-meta"><span>'+(t.type==='out'?'منصرف':'وارد')+'</span>'+(t.network!=='none'?' <span>· </span>'+chip(t.network):'')+
-        (t.markup>0?' <span>· شامل زيادة '+fmt(t.markup)+'</span>':'')+' <span>· '+dateStr+'</span></div></div>';
+      var t = r.t, day = dayLabel(t.createdAt);
+      if(day !== lastDay){ html += '<div class="section-label">'+day+'</div>'; lastDay = day; }
+      html += '<div class="tx-item" data-edit-tx="'+t.id+'">'+txArrow(t.type);
+      html += '  <div class="tx-left"><div class="tx-desc">'+escapeHtml(t.description || (t.type==='out'?'منصرف':'وارد'))+'</div>';
+      html += '  <div class="tx-meta"><span>#'+txNumber(t.id)+' · '+timeLabel(t.createdAt)+'</span>'+(t.network && t.network!=='none'?chip(t.network):'')+
+        (t.markup>0?'<span>زيادة '+fmt(t.markup)+'</span>':'')+'</div></div>';
       html += '  <div class="tx-right"><div class="tx-amount '+t.type+'">'+(t.type==='out'?'+':'−')+fmt(r.total)+'</div><div class="tx-running">الرصيد: '+fmt(r.running)+'</div></div>';
       html += '</div>';
     });
   }
   html += '</div>';
+  html += moveBar('tx') + (state.txFormOpen ? renderNewTxSheet() : '');
+  return html;
+}
+function txArrow(type){ return '<span class="tx-arrow '+type+'">'+icon(type==='out'?'up':'down')+'</span>'; }
+// زرين منصرف ووارد، ثابتين تحت بصفحة الزبون والحساب الفرعي
+function moveBar(kind){
+  return '<div class="move-bar"><button class="btn move-out" data-'+kind+'-type="out">منصرف −</button><button class="btn move-in" data-'+kind+'-type="in">وارد +</button></div>';
+}
+function renderNewTxSheet(){
+  var out = state.txType === 'out', html = '';
+  html += '<div class="overlay"><div class="sheet"><div class="sheet-header-row"><div style="width:28px;"></div><div class="sheet-title">حركة جديدة</div><button class="sheet-close-btn" id="closeTxForm">✕</button></div>';
+  html += '<div class="sheet-form"><div class="toggle-row"><div class="toggle-opt '+(out?'active-out':'')+'" data-tx-type="out">منصرف</div><div class="toggle-opt '+(out?'':'active-in')+'" data-tx-type="in">وارد</div></div>';
+  if(out) html += '<div class="field"><label>التصنيف</label>'+categoryGridHtml(state.txNetwork, 'cat-select')+'</div>';
+  html += '<div class="row2"><div class="field"><label>المبلغ</label><input id="txBase" type="text" inputmode="numeric" data-money placeholder="0"></div>';
+  if(out) html += '<div class="field"><label>الزيادة (اختياري)</label><input id="txMarkup" type="text" inputmode="numeric" data-money placeholder="0"></div>';
+  html += '</div><div class="field"><label>الوصف</label><input id="txDesc" placeholder="وصف العملية"></div>';
+  html += '<button class="btn '+(out?'btn-accent':'move-in')+'" id="addTxBtn">حفظ الحركة</button></div></div></div>';
   return html;
 }
 
@@ -290,9 +292,9 @@ function renderCustomerMenuSheet(){
   html += '    <div class="sheet-title">خيارات الزبون</div>';
   html += '    <div class="settings-row">';
   html += '      <button class="btn btn-ghost" id="menuEditCustomer">تعديل بيانات الزبون</button>';
-  html += '      <button class="btn btn-ghost" id="menuFollowUp">تاريخ متابعة</button>';
-  html += '      <button class="btn btn-ghost" id="menuWhatsappNotify">إشعار واتساب</button>';
-  html += '      <button class="btn btn-ghost" id="menuExportStatement">تصدير كشف حساب</button>';
+  html += '      <button class="btn btn-ghost" data-cust="followup">تاريخ متابعة</button>';
+  html += '      <button class="btn btn-ghost" data-cust="whatsapp">إشعار واتساب</button>';
+  html += '      <button class="btn btn-ghost" data-cust="statement">تصدير كشف حساب</button>';
   html += '      <button class="btn btn-danger" id="menuDeleteCustomer">حذف الزبون</button>';
   html += '    </div>';
   html += '    <div class="sheet-actions" style="margin-top:10px;"><button class="btn btn-ghost" id="cancelCustomerMenu">إغلاق</button></div>';

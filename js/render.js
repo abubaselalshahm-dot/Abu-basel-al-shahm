@@ -1,6 +1,8 @@
 // رسم الشاشة
 
 // ---------- render ----------
+var NAV_SCREENS = ['customers-list','accounts-list','days-list','profit-report','settings'];
+var lastScreen = null, screenScroll = {};
 function render(){
   var app = document.getElementById('app');
   if(!state.loaded){ app.innerHTML = '<div class="loading">جارِ التحميل…</div>'; return; }
@@ -12,9 +14,15 @@ function render(){
   else if(state.screen === 'days-list') html = renderDaysList();
   else if(state.screen === 'day-detail') html = renderDayDetail();
   else if(state.screen === 'profit-report') html = renderProfitReport();
+  else if(state.screen === 'settings') html = renderSettingsPage();
   else html = renderCustomersList();
 
-  app.innerHTML = html;
+  // صفحات القوائم إلها شريط تحت، وبتتذكر وين كنت واصل
+  var isList = NAV_SCREENS.indexOf(state.screen) !== -1, moved = state.screen !== lastScreen;
+  if(moved && lastScreen) screenScroll[lastScreen] = window.scrollY;
+  app.innerHTML = html + (isList ? renderBottomNav() : '');
+  app.classList.toggle('has-nav', isList);
+  if(moved){ window.scrollTo(0, (isList && screenScroll[state.screen]) || 0); lastScreen = state.screen; }
 
   if(state.modal === 'add-customer' || state.modal === 'edit-customer'){
     app.insertAdjacentHTML('beforeend', renderCustomerSheet());
@@ -36,9 +44,6 @@ function render(){
   }
   if(state.modal === 'calculator'){
     app.insertAdjacentHTML('beforeend', renderCalculatorSheet());
-  }
-  if(state.modal === 'settings'){
-    app.insertAdjacentHTML('beforeend', renderSettingsSheet());
   }
   if(state.modal === 'add-day-customer'){
     app.insertAdjacentHTML('beforeend', renderAddDayCustomerSheet());
@@ -73,18 +78,18 @@ function render(){
   if(state.confirm){
     app.insertAdjacentHTML('beforeend', renderConfirmSheet());
   }
-  if(state.drawerOpen){
-    app.insertAdjacentHTML('beforeend', renderDrawer());
-  }
   bindEvents();
 }
 
-function renderTabs(){
-  var html = '<div class="tabs">';
-  html += '  <div class="tab '+(state.screen==='customers-list'?'active':'')+'" data-tab="customers">الزباين</div>';
-  if(state.subAccountsEnabled){
-    html += '  <div class="tab '+(state.screen==='accounts-list'?'active':'')+'" data-tab="accounts">'+escapeHtml(state.subAccountsLabel)+'</div>';
-  }
-  html += '</div>';
-  return html;
+// تحديث جاي من المزامنة: منعيد الرسم بدون ما نمسح يلي عم ينكتب
+function renderKeepingInputs(){
+  var app = document.getElementById('app'), vals = {}, act = document.activeElement, sheet = app.querySelector('.sheet');
+  var top = sheet ? sheet.scrollTop : 0, focusId = act && app.contains(act) ? act.id : '', sel = null;
+  app.querySelectorAll('input[id]').forEach(function(el){ if(el.type !== 'file') vals[el.id] = el.value; });
+  try{ if(focusId) sel = [act.selectionStart, act.selectionEnd]; }catch(e){}
+  render();
+  Object.keys(vals).forEach(function(id){ var el = document.getElementById(id); if(el) el.value = vals[id]; });
+  sheet = app.querySelector('.sheet'); if(sheet) sheet.scrollTop = top;
+  var f = focusId && document.getElementById(focusId);
+  if(f){ f.focus({preventScroll:true}); try{ if(sel) f.setSelectionRange(sel[0], sel[1]); }catch(e){} }
 }

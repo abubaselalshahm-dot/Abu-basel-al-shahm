@@ -25,7 +25,7 @@ function computeTodayIncomeForDay(dayKey){
 function renderDaysList(){
   var html = '';
   html += '<div class="header">';
-  html += '  <div class="header-top"><div class="brand">'+escapeHtml(state.daysLabel)+'</div>'+hamburgerBtn()+'</div>';
+  html += '  <div class="header-top"><div class="brand">'+escapeHtml(state.daysLabel)+'</div></div>';
   html += '</div>';
   html += '<div class="list" style="padding-top:16px;">';
   DAYS.forEach(function(d){

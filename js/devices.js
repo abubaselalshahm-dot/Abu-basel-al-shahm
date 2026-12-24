@@ -15,13 +15,13 @@ function locStart(){
   locStop();
   if(!currentUid) return;
   locRef = firebase.database().ref('users/' + currentUid + '/devices');
-  locRef.on('value', function(s){ locDevices = s.val() || {}; if(state.modal === 'settings') render(); });
+  locRef.on('value', function(s){ locDevices = s.val() || {}; if(state.screen === 'settings') renderKeepingInputs(); });
   if(!localStorage.getItem('act-seen-init')){ localStorage.setItem('act-seen-init','1'); firebase.database().ref('users/' + currentUid + '/activity').once('value').then(function(sn){ var ids = []; sn.forEach(function(ch){ ids.push(ch.key); }); actMarkSeen(ids); }).catch(function(){}); }
   actRef = firebase.database().ref('users/' + currentUid + '/activity').limitToLast(30);
   actRef.on('value', function(sn){
     var before = actUnseen().length; actItems = [];
     sn.forEach(function(ch){ var v = ch.val(); if(v){ v.id = ch.key; actItems.push(v); } });
-    if(actUnseen().length !== before && !state.modal && !state.txFormOpen && !state.entryFormOpen) render();
+    if(actUnseen().length !== before && !state.modal && !state.txFormOpen && !state.entryFormOpen) renderKeepingInputs();
   });
   locPush();
   locTimer = setInterval(function(){ if(!document.hidden) locPush(); }, 120000);
@@ -63,7 +63,7 @@ document.addEventListener('click', function(e){
 function locStop(){ if(actRef){ actRef.off(); actRef = null; } actItems = []; if(locRef){ locRef.off(); locRef = null; } if(locTimer){ clearInterval(locTimer); locTimer = null; } locDevices = {}; }
 function locationSectionHtml(){
   var me = locDeviceId(), on = locEnabled(), h = '';
-  h += '    <div class="menu-section-label">📍 موقع الأجهزة</div>';
+  h += '    <div class="menu-section-label">موقع الأجهزة</div>';
   h += '    <div class="menu-group" style="padding:12px 14px;">';
   h += '      <button class="btn '+(on?'btn-danger':'btn-accent')+'" id="locToggle" style="width:100%;">'+(on?'إيقاف مشاركة موقع هاد الجهاز':'تفعيل مشاركة موقع هاد الجهاز')+'</button>';
   if(on) h += '      <div class="field" style="margin-top:10px;"><label>اسم هاد الجهاز</label><input id="locNameInput" value="'+escapeHtml(locName())+'"></div>';

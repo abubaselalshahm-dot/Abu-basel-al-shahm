@@ -53,7 +53,6 @@ var state = {
   activeDay: null,
   daySearch: '',
   dayIncomeCustomerId: null,
-  drawerOpen: false,
   search: '',
   modal: null, // add-customer | edit-customer | edit-tx | edit-entry | settings | add-day-customer
   editingCustomerId: null,

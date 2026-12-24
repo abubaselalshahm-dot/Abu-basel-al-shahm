@@ -132,7 +132,6 @@ function resetAppState(){
   state.search = '';
   state.modal = null;
   state.confirm = null;
-  state.drawerOpen = false;
   navStack.length = 0;
   render();
 }

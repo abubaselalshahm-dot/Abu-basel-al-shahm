@@ -34,7 +34,7 @@ function applyUiPrefs(){
 applyUiPrefs();
 
 // ---------- سجل التنقل الداخلي (لجعل زر الرجوع بالموبايل يرجع لصفحة سابقة بدل ما يطلع من التطبيق) ----------
-var UI_NAV_FIELDS = ['screen','activeCustomerId','activeAccount','activeDay','daySearch','drawerOpen','search',
+var UI_NAV_FIELDS = ['screen','activeCustomerId','activeAccount','activeDay','daySearch','search',
   'editingCustomerId','editingTxId','editingEntryId','txType','txNetwork','txFormOpen','entryType','entryFormOpen'];
 var navStack = [];
 function captureUIState(){
@@ -55,7 +55,7 @@ window.addEventListener('popstate', function(){
   // إذا في نافذة منبثقة أو قائمة أو تأكيد مفتوح، الرجوع بيسكرها بس وما بيغيّر الصفحة
   if(state.modal){ state.modal = null; render(); pushCurrentAsHistoryOnly(); return; }
   if(state.confirm){ state.confirm = null; render(); pushCurrentAsHistoryOnly(); return; }
-  if(state.drawerOpen){ state.drawerOpen = false; render(); pushCurrentAsHistoryOnly(); return; }
+  if(state.txFormOpen || state.entryFormOpen){ state.txFormOpen = state.entryFormOpen = false; render(); pushCurrentAsHistoryOnly(); return; }
   if(navStack.length){
     var prev = navStack.pop();
     Object.keys(prev).forEach(function(k){ state[k] = prev[k]; });

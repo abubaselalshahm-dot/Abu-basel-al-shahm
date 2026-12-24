@@ -11,14 +11,6 @@ function bindEvents(){
     });
   });
 
-  document.querySelectorAll('[data-tab]').forEach(function(el){
-    el.addEventListener('click', function(){
-      pushNavSnapshot();
-      state.screen = el.getAttribute('data-tab') === 'accounts' ? 'accounts-list' : 'customers-list';
-      render();
-    });
-  });
-
   var searchInput = document.getElementById('searchInput');
   if(searchInput){
     searchInput.addEventListener('input', function(e){
@@ -50,9 +42,6 @@ function bindEvents(){
       if(again){ again.focus(); again.setSelectionRange(pos,pos); }
     });
   }
-  var openSettings = document.getElementById('openSettings');
-  if(openSettings) openSettings.addEventListener('click', function(){ pushNavSnapshot(); state.modal='settings'; render(); });
-
   document.querySelectorAll('[data-profit-period]').forEach(function(el){
     el.addEventListener('click', function(){
       state.profitPeriod = el.getAttribute('data-profit-period');
@@ -111,14 +100,14 @@ function bindEvents(){
   };
   document.querySelectorAll('[data-rename-feature]').forEach(renameFeatureBtnHandler);
   var cancelRenameFeature = document.getElementById('cancelRenameFeature');
-  if(cancelRenameFeature) cancelRenameFeature.addEventListener('click', function(){ state.modal='settings'; state.renameFeatureKey=null; render(); });
+  if(cancelRenameFeature) cancelRenameFeature.addEventListener('click', function(){ state.modal=null; state.renameFeatureKey=null; render(); });
   var saveRenameFeature = document.getElementById('saveRenameFeature');
   if(saveRenameFeature) saveRenameFeature.addEventListener('click', function(){
     var val = document.getElementById('renameFeatureInput').value.trim();
     if(!val) return;
     if(state.renameFeatureKey === 'subAccounts') state.subAccountsLabel = val;
     else if(state.renameFeatureKey === 'days') state.daysLabel = val;
-    state.modal = 'settings';
+    state.modal = null;
     state.renameFeatureKey = null;
     persist();
     render();
@@ -141,7 +130,7 @@ function bindEvents(){
   var openAppInfo = document.getElementById('openAppInfo');
   if(openAppInfo) openAppInfo.addEventListener('click', function(){ state.modal='app-info'; render(); });
   var closeAppInfo = document.getElementById('closeAppInfo');
-  if(closeAppInfo) closeAppInfo.addEventListener('click', function(){ state.modal='settings'; render(); });
+  if(closeAppInfo) closeAppInfo.addEventListener('click', function(){ state.modal=null; render(); });
 
   var openCategories = document.getElementById('openCategories');
   if(openCategories) openCategories.addEventListener('click', function(){ state.modal='edit-categories'; render(); });
@@ -214,24 +203,12 @@ function bindEvents(){
     el.addEventListener('click', function(){ calcPress(el.getAttribute('data-calc')); render(); });
   });
 
-  var openMenu = document.getElementById('openMenu');
-  if(openMenu) openMenu.addEventListener('click', function(){ pushNavSnapshot({drawerOpen:false}); state.drawerOpen = true; render(); });
-  var drawerOverlay = document.getElementById('drawerOverlay');
-  if(drawerOverlay) drawerOverlay.addEventListener('click', function(e){
-    if(e.target === drawerOverlay){ state.drawerOpen = false; render(); }
-  });
-  var closeMenuSheet = document.getElementById('closeMenuSheet');
-  if(closeMenuSheet) closeMenuSheet.addEventListener('click', function(){ state.drawerOpen = false; render(); });
-  document.querySelectorAll('[data-drawer-nav]').forEach(function(el){
+  document.querySelectorAll('[data-nav]').forEach(function(el){
     el.addEventListener('click', function(){
-      var nav = el.getAttribute('data-drawer-nav');
-      pushNavSnapshot({drawerOpen:false});
-      state.drawerOpen = false;
-      if(nav === 'customers') state.screen = 'customers-list';
-      else if(nav === 'accounts') state.screen = 'accounts-list';
-      else if(nav === 'days') state.screen = 'days-list';
-      else if(nav === 'profit') state.screen = 'profit-report';
-      else if(nav === 'settings') state.modal = 'settings';
+      var to = el.getAttribute('data-nav');
+      if(to === state.screen){ window.scrollTo(0, 0); return; }
+      pushNavSnapshot();
+      state.screen = to;
       render();
     });
   });
@@ -384,14 +361,12 @@ function bindEvents(){
   if(menuEditCustomer) menuEditCustomer.addEventListener('click', function(){
     state.editingCustomerId = state.activeCustomerId; state.modal='edit-customer'; render();
   });
-  var menuFollowUp = document.getElementById('menuFollowUp');
-  if(menuFollowUp) menuFollowUp.addEventListener('click', function(){
+  document.querySelectorAll('[data-cust="followup"]').forEach(function(el){ el.addEventListener('click', function(){
     state.editingFollowUpCustomerId = state.activeCustomerId; state.modal = 'edit-followup'; render();
-  });
-  var menuWhatsappNotify = document.getElementById('menuWhatsappNotify');
-  if(menuWhatsappNotify) menuWhatsappNotify.addEventListener('click', function(){
+  }); });
+  document.querySelectorAll('[data-cust="whatsapp"]').forEach(function(el){ el.addEventListener('click', function(){
     if(!state.notifyWhatsapp){
-      alert('لازم تحط رقم واتساب أول من ⚙ الإعدادات → ملف المحل.');
+      alert('لازم تحط رقم واتساب أول من الإعدادات ← ملف المحل.');
       return;
     }
     var c = state.customers.find(function(x){ return x.id === state.activeCustomerId; });
@@ -407,14 +382,13 @@ function bindEvents(){
     state.modal = null;
     window.open('https://wa.me/'+state.notifyWhatsapp+'?text='+encodeURIComponent(msg), '_blank');
     render();
-  });
-  var menuExportStatement = document.getElementById('menuExportStatement');
-  if(menuExportStatement) menuExportStatement.addEventListener('click', function(){
+  }); });
+  document.querySelectorAll('[data-cust="statement"]').forEach(function(el){ el.addEventListener('click', function(){
     var txs = customerTx(state.activeCustomerId);
     state.selectedStatementTxIds = txs.map(function(t){ return t.id; });
     state.modal = 'select-statement-tx';
     render();
-  });
+  }); });
   var menuDeleteCustomer = document.getElementById('menuDeleteCustomer');
   if(menuDeleteCustomer) menuDeleteCustomer.addEventListener('click', function(){
     var c = state.customers.find(function(x){ return x.id === state.activeCustomerId; });
@@ -591,8 +565,6 @@ function bindEvents(){
   });
   var cancelCustSheet = document.getElementById('cancelCustSheet');
   if(cancelCustSheet) cancelCustSheet.addEventListener('click', function(){ state.modal=null; state.editingCustomerId=null; render(); });
-  var closeSettings = document.getElementById('closeSettings');
-  if(closeSettings) closeSettings.addEventListener('click', function(){ state.modal=null; render(); });
 
   var toggleThemeBtn = document.getElementById('toggleThemeBtn');
   if(toggleThemeBtn) toggleThemeBtn.addEventListener('click', function(){

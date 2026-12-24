@@ -1,37 +1,14 @@
 // القائمة الجانبية والإعدادات
 
-var DRAWER_ICONS = {customers:'👤', accounts:'💳', days:'📅', profit:'📈', settings:'⚙️'};
-function drawerNavItem(navKey, label, isActive){
-  return '<button class="menu-item'+(isActive?' active':'')+'" data-drawer-nav="'+navKey+'">'+
-    '<span class="menu-icon">'+(DRAWER_ICONS[navKey]||'•')+'</span>'+
-    '<span class="menu-label">'+label+'</span>'+
-    '<span class="menu-chevron">‹</span>'+
-  '</button>';
-}
-function renderDrawer(){
-  var html = '';
-  html += '<div class="overlay" id="drawerOverlay">';
-  html += '  <div class="sheet">';
-  html += '    <div class="sheet-header-row"><div style="width:28px;"></div><div class="sheet-title">'+t('menu')+'</div><button class="sheet-close-btn" id="closeMenuSheet">✕</button></div>';
-  html += '    <div class="menu-group">';
-  html += drawerNavItem('customers', t('customers'), state.screen==='customers-list');
-  if(state.subAccountsEnabled){
-    html += '<div class="menu-divider"></div>';
-    html += drawerNavItem('accounts', state.subAccountsLabel, state.screen==='accounts-list'||state.screen==='account-detail');
-  }
-  if(state.daysEnabled){
-    html += '<div class="menu-divider"></div>';
-    html += drawerNavItem('days', state.daysLabel, state.screen==='days-list'||state.screen==='day-detail');
-  }
-  html += '<div class="menu-divider"></div>';
-  html += drawerNavItem('profit', t('profitNav'), state.screen==='profit-report');
-  html += '    </div>';
-  html += '    <div class="menu-group">';
-  html += drawerNavItem('settings', t('settingsNav'), false);
-  html += '    </div>';
-  html += '  </div>';
-  html += '</div>';
-  return html;
+// الشريط التحتاني
+function renderBottomNav(){
+  var items = [['customers','customers-list','users',t('customers')]];
+  if(state.subAccountsEnabled) items.push(['accounts','accounts-list','wallet',state.subAccountsLabel === 'الحسابات الفرعية' ? 'الحسابات' : state.subAccountsLabel]);
+  if(state.daysEnabled) items.push(['days','days-list','calendar',state.daysLabel === 'أيام اللمة' ? 'اللمة' : state.daysLabel]);
+  items.push(['profit','profit-report','chart',t('profitNav')], ['settings','settings','settings',t('settingsNav')]);
+  return '<nav class="bottom-nav">'+items.map(function(x){
+    return '<button data-nav="'+x[1]+'" class="'+(state.screen===x[1]?'on':'')+'">'+icon(x[2],22)+'<span>'+escapeHtml(x[3])+'</span></button>';
+  }).join('')+'</nav>';
 }
 
 function renderCurrencySettingsSheet(){
@@ -128,67 +105,41 @@ function renderStoreProfileSheet(){
   return html;
 }
 
-function renderSettingsSheet(){
-  var isLight = state.theme === 'light';
-  var html = '';
-  html += '<div class="overlay" id="overlay">';
-  html += '  <div class="sheet">';
-  html += '    <div class="sheet-header-row"><div style="width:28px;"></div><div class="sheet-title">'+t('backupTitle')+'</div><button class="sheet-close-btn" id="closeSettings">✕</button></div>';
-
+function menuRow(attr, iconName, label, end, cls){
+  return '<button class="menu-item '+(cls||'')+'" '+attr+'><span class="menu-icon">'+icon(iconName)+'</span><span class="menu-label">'+label+'</span>'+(end === undefined ? '<span class="menu-chevron">‹</span>' : end)+'</button>';
+}
+function toggleHtml(on, attr){ return '<span class="menu-toggle'+(on?' on':'')+'" '+(attr||'')+'><span class="knob"></span></span>'; }
+function menuGroup(title, rows){
+  return (title ? '<div class="menu-section-label">'+title+'</div>' : '')+'<div class="menu-group">'+rows.join('<div class="menu-divider"></div>')+'</div>';
+}
+function renderSettingsPage(){
+  var en = state.lang === 'en';
+  function feature(key, iconName, label, on){
+    return '<div class="menu-item" style="cursor:default;"><span class="menu-icon">'+icon(iconName)+'</span><button type="button" class="menu-label rename-btn" data-rename-feature="'+key+'">'+escapeHtml(label)+' <span class="customer-sub">'+(en?'Rename':'تغيير الاسم')+'</span></button>'+toggleHtml(on,'data-feature-toggle="'+key+'"')+'</div>';
+  }
+  var html = '<div class="top-bar"><div class="brand">'+t('settingsNav')+'</div><div class="top-actions">'+syncBadge()+'</div></div><div class="settings-page">';
+  html += '<button class="profile-card" id="openStoreProfile">'+(state.storeLogo ? '<img class="avatar" src="'+state.storeLogo+'" alt="">' : '<span class="avatar">'+icon('store')+'</span>')+
+    '<span class="customer-info"><span class="customer-name">'+(state.storeName ? escapeHtml(state.storeName) : t('storeProfile'))+'</span><span class="customer-sub">'+(en?'Name, logo and WhatsApp':'الاسم والشعار ورقم الواتساب')+'</span></span><span class="menu-chevron">‹</span></button>';
+  html += menuGroup(en?'Accounts':'الحسابات', [
+    menuRow('id="openCategories"','tag',t('editCategories')),
+    menuRow('id="openProfitRates"','percent',t('profitRatesNav'))]);
+  html += menuGroup(en?'Data':'البيانات', [
+    menuRow('id="exportBackup"','download',t('export'),''),
+    menuRow('id="importBackupBtn"','upload',t('importB'),'')]);
+  html += '<input type="file" id="importFileInput" accept="application/json,.pab,.db,.sqlite" style="display:none">';
+  html += '<div class="settings-note">النسخة الاحتياطية ملف فيه كل زباينك وحركاتك. وفيك تستورد كمان ملف التطبيق القديم (.pab أو .db).</div>';
+  html += menuGroup(en?'Sections':'الأقسام', [
+    feature('subAccounts','wallet',state.subAccountsLabel,state.subAccountsEnabled),
+    feature('days','calendar',state.daysLabel,state.daysEnabled)]);
+  html += menuGroup(en?'This device':'هاد الجهاز', [
+    menuRow('id="toggleThemeBtn"','theme',en?'Light mode':'الوضع الفاتح',toggleHtml(state.theme === 'light')),
+    menuRow('id="toggleFpBtn"','lock',t('fpLock'),toggleHtml(state.fpLockEnabled)),
+    menuRow('id="toggleLangBtn"','globe',en?'Language':'اللغة','<span class="menu-item-value">'+(en?'English':'العربية')+'</span><span class="menu-chevron">‹</span>')]);
   html += locationSectionHtml();
-  html += '    <div class="menu-section-label">'+(state.lang==='en'?'Data':'البيانات')+'</div>';
-  html += '    <div class="menu-group">';
-  html += '      <button class="menu-item" id="exportBackup"><span class="menu-icon">⬇️</span><span class="menu-label">'+t('export')+'</span></button>';
-  html += '      <div class="menu-divider"></div>';
-  html += '      <button class="menu-item" id="importBackupBtn"><span class="menu-icon">⬆️</span><span class="menu-label">'+t('importB')+'</span></button>';
-  html += '      <input type="file" id="importFileInput" accept="application/json,.pab,.db,.sqlite" style="display:none">';
-  html += '      <div class="menu-divider"></div>';
-  html += '      <button class="menu-item" id="openStoreProfile"><span class="menu-icon">🗂️</span><span class="menu-label">'+t('storeProfile')+'</span><span class="menu-chevron">‹</span></button>';
-  html += '    </div>';
-  html += '    <div class="sheet-text" style="margin-top:-8px;">صدّر نسخة عن كل بياناتك (الزباين والحركات والحسابات الفرعية) كملف JSON تقدر تحتفظ فيه، أو تستوردو لاحقاً لاسترجاع البيانات. وتقدر كمان تستورد مباشرة ملف قاعدة بيانات (.pab أو .db) من التطبيق القديم — بيتحول تلقائياً.</div>';
-
-  html += '    <div class="menu-section-label">'+(state.lang==='en'?'Customization':'التخصيص')+'</div>';
-  html += '    <div class="menu-group">';
-  html += '      <button class="menu-item" id="openCategories"><span class="menu-icon">🏷️</span><span class="menu-label">'+t('editCategories')+'</span><span class="menu-chevron">‹</span></button>';
-  html += '      <div class="menu-divider"></div>';
-  html += '      <button class="menu-item" id="openProfitRates"><span class="menu-icon">📊</span><span class="menu-label">'+t('profitRatesNav')+'</span><span class="menu-chevron">‹</span></button>';
-  html += '    </div>';
-
-  html += '    <div class="menu-section-label">'+(state.lang==='en'?'Features':'الميزات')+'</div>';
-  html += '    <div class="menu-group">';
-  html += '      <div class="menu-item" style="cursor:default;"><span class="menu-icon">💳</span>';
-  html += '        <button type="button" class="menu-label" data-rename-feature="subAccounts" style="text-align:right;background:none;border:none;color:inherit;font:inherit;font-weight:700;font-size:13.5px;padding:0;cursor:pointer;">'+escapeHtml(state.subAccountsLabel)+' ✏️</button>';
-  html += '        <span class="menu-toggle'+(state.subAccountsEnabled?' on':'')+'" data-feature-toggle="subAccounts"><span class="knob"></span></span>';
-  html += '      </div>';
-  html += '      <div class="menu-divider"></div>';
-  html += '      <div class="menu-item" style="cursor:default;"><span class="menu-icon">📅</span>';
-  html += '        <button type="button" class="menu-label" data-rename-feature="days" style="text-align:right;background:none;border:none;color:inherit;font:inherit;font-weight:700;font-size:13.5px;padding:0;cursor:pointer;">'+escapeHtml(state.daysLabel)+' ✏️</button>';
-  html += '        <span class="menu-toggle'+(state.daysEnabled?' on':'')+'" data-feature-toggle="days"><span class="knob"></span></span>';
-  html += '      </div>';
-  html += '    </div>';
-
-  html += '    <div class="menu-section-label">'+(state.lang==='en'?'Currency':'العملة')+'</div>';
-  html += '    <div class="menu-group">';
-  html += '    </div>';
-
-  html += '    <div class="menu-section-label">'+(state.lang==='en'?'App':'التطبيق')+'</div>';
-  html += '    <div class="menu-group">';
-  html += '      <button class="menu-item" id="toggleThemeBtn"><span class="menu-icon">🌗</span><span class="menu-label">'+t('theme')+'</span><span class="menu-toggle'+(isLight?' on':'')+'"><span class="knob"></span></span></button>';
-  html += '      <div class="menu-divider"></div>';
-  html += '      <button class="menu-item" id="toggleLangBtn"><span class="menu-icon">🌐</span><span class="menu-label">'+(state.lang==='en'?'Language':'اللغة')+'</span><span class="menu-item-value">'+(state.lang==='en'?'English':'العربية')+'</span><span class="menu-chevron">‹</span></button>';
-  html += '      <div class="menu-divider"></div>';
-  html += '      <button class="menu-item" id="toggleFpBtn"><span class="menu-icon">🔒</span><span class="menu-label">'+t('fpLock')+'</span><span class="menu-toggle'+(state.fpLockEnabled?' on':'')+'"><span class="knob"></span></span></button>';
-  html += '      <div class="menu-divider"></div>';
-  html += '      <button class="menu-item" id="openAppInfo"><span class="menu-icon">ℹ️</span><span class="menu-label">'+(state.lang==='en'?'App Info':'معلومات التطبيق')+'</span><span class="menu-chevron">‹</span></button>';
-  html += '    </div>';
-
-  html += '    <div class="menu-group">';
-  html += '      <button class="menu-item danger" id="logoutBtn"><span class="menu-icon">🚪</span><span class="menu-label">'+t('logout')+'</span></button>';
-  html += '    </div>';
-
-  html += '  </div>';
-  html += '</div>';
-  return html;
+  html += menuGroup('', [
+    menuRow('id="openAppInfo"','info',en?'App Info':'معلومات التطبيق'),
+    menuRow('id="logoutBtn"','logout',t('logout'),'','danger')]);
+  return html + '</div>';
 }
 
 function renderConfirmSheet(){

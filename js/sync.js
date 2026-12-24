@@ -206,7 +206,7 @@ function pushToFirebase(){
     syncBase = ledgerHashes(server);
     state.pendingSync = syncRev !== sentRev;
     saveLocalCache();
-    render();
+    renderKeepingInputs();
     if(state.pendingSync) pushToFirebase();
     else ref.once('value').then(function(s){ if(ref === dbRef) applyServerSnapshot(s); }).catch(function(){});
   }).catch(function(e){
@@ -231,7 +231,7 @@ function applyServerSnapshot(snapshot){
     Object.assign(state, server);
   }
   saveLocalCache();
-  render();
+  renderKeepingInputs();
 }
 
 // كل حركة تسجيل بتنحفظ محلياً فوراً (تشتغل حتى بدون نت)، وبعدين

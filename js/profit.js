@@ -46,7 +46,7 @@ function renderProfitReport(){
   var report = computeProfitReport();
   var html = '';
   html += '<div class="header">';
-  html += '  <div class="header-top"><div class="brand">الأرباح</div>'+hamburgerBtn()+'</div>';
+  html += '  <div class="header-top"><div class="brand">الأرباح</div></div>';
   html += '  <div class="tabs" style="margin-top:14px;">';
   [['all','الكل'],['today','اليوم'],['week','أسبوع'],['month','شهر']].forEach(function(p){
     html += '<div class="tab '+(state.profitPeriod===p[0]?'active':'')+'" data-profit-period="'+p[0]+'">'+p[1]+'</div>';

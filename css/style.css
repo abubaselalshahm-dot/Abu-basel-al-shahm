@@ -343,3 +343,66 @@ body[data-theme="light"] .chip-c{ color:var(--ink); color:color-mix(in srgb, var
 .gate-btn{ background:var(--accent); color:var(--accent-ink); border:none; border-radius:12px; padding:14px 26px; font-weight:700; font-size:15px; cursor:pointer; font-family:inherit; }
 .gate-link{ background:none; color:var(--ink-dim); border:1px solid var(--border); border-radius:10px; padding:10px 20px; font-size:13px; cursor:pointer; font-family:inherit; }
 .gate-err{ color:var(--danger); font-size:13px; display:none; }
+
+/* ===== ترتيب الشاشات من جوا ===== */
+.ico{ display:block; flex:none; }
+button.icon-btn{ font-family:inherit; padding:0; }
+.top-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:20px 20px 14px; }
+.top-bar .brand{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.top-actions{ display:flex; align-items:center; gap:10px; flex:none; }
+.summary-card{ margin:0 20px; padding:16px 18px; background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+.summary-card .stat-label{ margin-bottom:2px; }
+.summary-card.row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.summary-card.row .stat-value{ font-size:22px; }
+.summary-card.row .stat-label{ margin:0; }
+.summary-foot{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:12.5px; color:var(--ink-dim); }
+.summary-foot b{ color:var(--ink); } .summary-foot b.c-in{ color:var(--credit); }
+.avatar{ width:42px; height:42px; border-radius:50%; background:var(--surface-2); color:var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:17px; flex:none; object-fit:cover; }
+.avatar.big{ width:60px; height:60px; font-size:25px; margin:0 auto 8px; background:var(--surface); border:1px solid var(--border); }
+.customer-card{ gap:12px; padding:13px 14px; }
+.customer-card .avatar + .customer-info{ flex:1; gap:3px; }
+.customer-card .customer-name{ overflow-wrap:anywhere; }
+.customer-card .chips{ margin-top:4px; }
+.customer-sub{ font-size:11.5px; color:var(--ink-dim); font-weight:500; }
+.detail-top{ display:flex; align-items:center; justify-content:space-between; padding:16px 20px 0; min-height:54px; }
+.detail-hero{ text-align:center; padding:4px 20px 14px; }
+.detail-hero .stat-value{ justify-content:center; font-size:34px; flex-wrap:wrap; }
+.detail-hero .stat-label{ margin:2px 0 0; }
+.detail-hero .detail-name{ margin-bottom:2px; overflow-wrap:anywhere; }
+.detail-hero .detail-chips,.detail-hero .account-breakdown{ justify-content:center; margin:10px 0 0; }
+.detail-num{ font-size:13px; color:var(--ink-dim); font-weight:500; }
+.dot{ display:inline-block; width:10px; height:10px; border-radius:50%; flex:none; margin-inline-end:7px; }
+.quick-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:0 20px 6px; }
+.quick-btn{ display:flex; flex-direction:column; align-items:center; gap:5px; padding:11px 2px; background:var(--surface); border:1px solid var(--border); border-radius:12px; color:var(--ink); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+.quick-btn .ico{ color:var(--accent-text); }
+.tx-list{ padding-top:8px; padding-bottom:110px; }
+.tx-left{ flex:1; }
+.tx-arrow{ width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+.tx-arrow.out{ color:var(--debt); background:color-mix(in srgb, var(--debt) 14%, transparent); }
+.tx-arrow.in{ color:var(--credit); background:color-mix(in srgb, var(--credit) 14%, transparent); }
+.move-bar,.bottom-nav{ position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px; z-index:20; background:var(--surface); border-top:1px solid var(--border); }
+.move-bar{ display:flex; gap:10px; padding:12px 20px calc(12px + env(safe-area-inset-bottom)); }
+.move-bar .btn{ flex:1; padding:14px; font-size:15px; }
+.move-out{ background:var(--accent); color:#fff; } .move-in{ background:#1f7a4c; color:#fff; }
+.sheet-form{ display:flex; flex-direction:column; gap:12px; }
+.bottom-nav{ display:flex; padding:0 4px env(safe-area-inset-bottom); }
+.bottom-nav button{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 2px 8px; background:none; border:none; color:var(--ink-dim); font-family:inherit; font-size:11px; font-weight:600; cursor:pointer; }
+.bottom-nav button span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bottom-nav button.on{ color:var(--accent-text); }
+.has-nav .fab{ bottom:74px; z-index:10; }
+.has-nav .list{ padding-bottom:150px; }
+.account-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; padding-top:14px; }
+.account-grid .account-card{ padding:14px; }
+.account-grid .account-name{ font-size:13.5px; overflow-wrap:anywhere; }
+.account-grid .account-total{ font-size:21px; margin:8px 0 6px; overflow-wrap:anywhere; }
+.account-line{ display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--ink-dim); }
+.account-line b{ color:var(--ink); font-weight:600; }
+.settings-page{ padding:0 20px 100px; }
+.settings-page .menu-group{ background:var(--surface); border:1px solid var(--border); }
+.settings-page .menu-icon{ width:20px; color:var(--ink-dim); }
+.settings-page .danger .menu-icon{ color:var(--danger); }
+.settings-note{ font-size:12px; line-height:1.8; color:var(--ink-dim); margin:-6px 4px 14px; }
+.profile-card{ width:100%; display:flex; align-items:center; gap:12px; padding:14px; margin-bottom:16px; background:var(--surface); border:1px solid var(--border); border-radius:14px; color:var(--ink); font-family:inherit; text-align:start; cursor:pointer; }
+.profile-card .customer-info{ flex:1; gap:2px; } .profile-card .menu-chevron{ color:var(--ink-dim); }
+.menu-item{ text-align:start; }
+.rename-btn{ text-align:start; background:none; border:none; color:inherit; font-family:inherit; padding:0; cursor:pointer; }
