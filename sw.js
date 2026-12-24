@@ -1,10 +1,10 @@
 // مع كل تعديل على أي ملف: غيّر رقم النسخة هون، وبنفس الوقت بدّل ?v=
 // لنفس الرقم جنب كل ملف بـ index.html. هيك كل الأجهزة بتاخد النسخة الجديدة كاملة.
-var VERSION = 5;
+var VERSION = 6;
 var CACHE_NAME = 'abu-basel-cache-v' + VERSION;
 
 // ملفات التطبيق: إذا وحدة منها ما نزلت، بتضل النسخة القديمة شغّالة كاملة.
-var APP_SHELL = ['./index.html', './manifest.json', './icons/app-192.png'].concat([
+var APP_SHELL = ['./index.html', './manifest.json', './icons/cashbook-192.png'].concat([
   './css/style.css',
   './js/config.js',
   './js/ui-prefs.js',

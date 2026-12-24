@@ -37,7 +37,7 @@ function enableFingerprintLock(){
   var options = {
     publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp: { name: 'دفتر الشهم' },
+      rp: { name: 'CashBook' },
       user: { id: crypto.getRandomValues(new Uint8Array(16)), name: currentUid, displayName: currentUid },
       pubKeyCredParams: [{alg:-7, type:'public-key'}, {alg:-257, type:'public-key'}],
       authenticatorSelection: { authenticatorAttachment:'platform', userVerification:'required' },

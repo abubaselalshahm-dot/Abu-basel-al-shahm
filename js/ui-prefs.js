@@ -21,13 +21,13 @@ var TRANSLATIONS = {
 };
 function t(key){ var e = TRANSLATIONS[key]; if(!e) return key; return e[state.lang] || e.ar; }
 try{
-  state.theme = localStorage.getItem('ui-theme') || 'light';
+  state.theme = localStorage.getItem('ui-theme') || 'dark';
   state.lang = localStorage.getItem('ui-lang') || 'ar';
   state.currencyView = 'from';
 }catch(e){}
 function applyUiPrefs(){
   document.body.setAttribute('data-theme', state.theme);
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'light' ? '#eef4fb' : '#0c1a30');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'light' ? '#f1f1f3' : '#1b1c1f');
   document.documentElement.setAttribute('dir', state.lang === 'en' ? 'ltr' : 'rtl');
   document.documentElement.setAttribute('lang', state.lang);
 }

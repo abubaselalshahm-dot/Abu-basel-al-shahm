@@ -82,7 +82,7 @@ var state = {
   selectedStatementTxIds: [],
   profitRates: {},
   profitPeriod: 'all',
-  theme: 'light',
+  theme: 'dark',
   lang: 'ar',
   storeName: '',
   storeLogo: '',

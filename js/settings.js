@@ -115,7 +115,7 @@ function renderStoreProfileSheet(){
   html += '  <div class="sheet">';
   html += '    <div class="sheet-title">'+t('storeProfile')+'</div>';
   html += '    <div class="sheet-text">'+(state.lang==='en'?'This name and logo appear on the exported customer statements.':'هاد الاسم والشعار بيطلعوا على كشوفات الحساب المصدَّرة للزباين.')+'</div>';
-  html += '    <div class="field"><label>'+(state.lang==='en'?'Store name':'اسم المحل')+'</label><input id="storeNameInput" placeholder="دفتر الشهم" value="'+escapeHtml(state.storeName||'')+'"></div>';
+  html += '    <div class="field"><label>'+(state.lang==='en'?'Store name':'اسم المحل')+'</label><input id="storeNameInput" placeholder="CashBook" value="'+escapeHtml(state.storeName||'')+'"></div>';
   html += '    <div class="field"><label>'+(state.lang==='en'?'Store logo':'شعار المحل')+'</label><input type="file" id="storeLogoInput" accept="image/*"></div>';
   if(state.storeLogo){
     html += '<img src="'+state.storeLogo+'" style="max-width:80px;max-height:80px;border-radius:10px;margin-bottom:10px;display:block;">';

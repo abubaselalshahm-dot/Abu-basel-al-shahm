@@ -3,32 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>دفتر الشهم</title>
+<title>CashBook</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#eef4fb">
+<meta name="theme-color" content="#1b1c1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="دفتر الشهم">
-<link rel="apple-touch-icon" href="icons/app-192.png">
-<link rel="icon" href="icons/app-192.png">
+<meta name="apple-mobile-web-app-title" content="CashBook">
+<link rel="apple-touch-icon" href="icons/cashbook-192.png">
+<link rel="icon" href="icons/cashbook-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.min.js"></script>
 
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
 <div id="passGate" class="gate" style="z-index:999;">
-  <img src="icons/app-192.png" alt="">
-  <div class="gate-name">دفتر الشهم</div>
+  <img src="icons/cashbook-192.png" alt="">
+  <div class="gate-name">CashBook</div>
   <div class="gate-sub">سجّل الدخول بحساب Google للمتابعة</div>
   <button id="googleSignInBtn" class="gate-btn">تسجيل الدخول بحساب Google</button>
   <div id="passError" class="gate-err">صار خطأ بتسجيل الدخول، جرب مرة تانية</div>
 </div>
 
 <div id="fpGate" class="gate" style="z-index:998;">
-  <img src="icons/app-192.png" alt="">
+  <img src="icons/cashbook-192.png" alt="">
   <div class="gate-name" style="font-size:20px;">افتح ببصمتك للمتابعة</div>
   <button id="fpRetryBtn" class="gate-btn">حاول مرة تانية</button>
   <button id="fpSkipBtn" class="gate-link">تعذّر التحقق؟ سجّل دخول من جديد</button>
@@ -40,23 +40,23 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="js/config.js?v=5"></script>
-<script src="js/ui-prefs.js?v=5"></script>
-<script src="js/helpers.js?v=5"></script>
-<script src="js/sync.js?v=5"></script>
-<script src="js/customers.js?v=5"></script>
-<script src="js/accounts.js?v=5"></script>
-<script src="js/days.js?v=5"></script>
-<script src="js/categories.js?v=5"></script>
-<script src="js/profit.js?v=5"></script>
-<script src="js/calculator.js?v=5"></script>
-<script src="js/settings.js?v=5"></script>
-<script src="js/statement.js?v=5"></script>
-<script src="js/backup.js?v=5"></script>
-<script src="js/render.js?v=5"></script>
-<script src="js/events.js?v=5"></script>
-<script src="js/auth.js?v=5"></script>
-<script src="js/devices.js?v=5"></script>
-<script src="js/start.js?v=5"></script>
+<script src="js/config.js?v=6"></script>
+<script src="js/ui-prefs.js?v=6"></script>
+<script src="js/helpers.js?v=6"></script>
+<script src="js/sync.js?v=6"></script>
+<script src="js/customers.js?v=6"></script>
+<script src="js/accounts.js?v=6"></script>
+<script src="js/days.js?v=6"></script>
+<script src="js/categories.js?v=6"></script>
+<script src="js/profit.js?v=6"></script>
+<script src="js/calculator.js?v=6"></script>
+<script src="js/settings.js?v=6"></script>
+<script src="js/statement.js?v=6"></script>
+<script src="js/backup.js?v=6"></script>
+<script src="js/render.js?v=6"></script>
+<script src="js/events.js?v=6"></script>
+<script src="js/auth.js?v=6"></script>
+<script src="js/devices.js?v=6"></script>
+<script src="js/start.js?v=6"></script>
 </body>
 </html>

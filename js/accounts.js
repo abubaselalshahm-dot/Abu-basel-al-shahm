@@ -34,7 +34,7 @@ function entryNumber(id){
 function renderAccountsList(){
   var html = '';
   html += '<div class="header">';
-  html += '  <div class="header-top"><div class="brand">دفتر الشهم'+syncBadge()+'</div><div style="display:flex;gap:8px;align-items:center;">'+hamburgerBtn()+'</div></div>';
+  html += '  <div class="header-top"><div class="brand">CashBook'+syncBadge()+'</div><div style="display:flex;gap:8px;align-items:center;">'+hamburgerBtn()+'</div></div>';
   html += renderTabs();
   html += '</div>';
   html += '<div class="list" style="padding-top:16px;">';

@@ -85,7 +85,7 @@ function renderCustomersList(){
 
   var html = '';
   html += '<div class="header">';
-  html += '  <div class="header-top"><div class="brand">'+(state.storeName?escapeHtml(state.storeName):'دفتر الشهم')+syncBadge()+'</div><div style="display:flex;gap:8px;align-items:center;'+currencyToggleBtn()+'<div class="icon-btn" id="openCalc" title="'+t('calc')+'">🧮</div>'+hamburgerBtn()+'</div></div>';
+  html += '  <div class="header-top"><div class="brand">'+(state.storeName?escapeHtml(state.storeName):'CashBook')+syncBadge()+'</div><div style="display:flex;gap:8px;align-items:center;'+currencyToggleBtn()+'<div class="icon-btn" id="openCalc" title="'+t('calc')+'">🧮</div>'+hamburgerBtn()+'</div></div>';
   html += renderTabs();
   html += '</div>';
   html += activityBannerHtml();
@@ -101,7 +101,7 @@ function renderCustomersList(){
   html += '<div class="toolbar"><input class="search" id="searchInput" placeholder="'+t('searchPh')+'" value="'+escapeHtml(state.search)+'"></div>';
   html += '<div class="toolbar" style="padding-top:0;gap:8px;flex-wrap:wrap;">';
   [['all',t('all')],['debt',t('debtors')],['settled',t('settled')],['above',t('above')]].forEach(function(f){
-    html += '<button class="currency-toggle" data-list-filter="'+f[0]+'" style="'+(state.listFilter===f[0]?'border-color:var(--accent);color:var(--accent);':'')+'">'+f[1]+'</button>';
+    html += '<button class="currency-toggle" data-list-filter="'+f[0]+'" style="'+(state.listFilter===f[0]?'border-color:var(--accent);color:var(--accent-text);':'')+'">'+f[1]+'</button>';
   });
   if(state.listFilter === 'above'){
     html += '<input class="search" id="filterAmountInput" type="text" data-money inputmode="numeric" placeholder="0" value="'+(state.filterAmount?fmtRaw(state.filterAmount):'')+'" style="max-width:120px;">';

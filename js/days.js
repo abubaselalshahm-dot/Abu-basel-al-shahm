@@ -103,7 +103,7 @@ function renderAddDayCustomerSheet(){
   } else {
     list.forEach(function(c){
       var sel = (state.dayPickSel||[]).indexOf(c.id) !== -1;
-      html += '<div class="customer-card" data-pick-day-customer="'+c.id+'" style="'+(sel?'border-color:var(--accent);background:rgba(120,200,160,0.12);':'')+'"><div class="customer-info"><div class="customer-name">'+escapeHtml(c.name)+'</div></div><div style="font-size:20px;color:var(--accent);">'+(sel?'✓':'')+'</div></div>';
+      html += '<div class="customer-card" data-pick-day-customer="'+c.id+'" style="'+(sel?'border-color:var(--accent);background:rgba(120,200,160,0.12);':'')+'"><div class="customer-info"><div class="customer-name">'+escapeHtml(c.name)+'</div></div><div style="font-size:20px;color:var(--accent-text);">'+(sel?'✓':'')+'</div></div>';
     });
   }
   html += '    </div>';

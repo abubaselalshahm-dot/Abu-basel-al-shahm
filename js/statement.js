@@ -61,7 +61,7 @@ function buildStatementNode(c){
   wrap.className = 'statement-wrap';
   var html = '';
   var logoImg = state.storeLogo ? '<img src="'+state.storeLogo+'" style="width:48px;height:48px;border-radius:10px;object-fit:cover;margin-bottom:8px;">' : '';
-  html += '<div class="statement-head">'+logoImg+'<div class="statement-title">'+(state.storeName?escapeHtml(state.storeName):'دفتر الشهم')+'</div><div class="statement-sub">كشف حساب زبون</div></div>';
+  html += '<div class="statement-head">'+logoImg+'<div class="statement-title">'+(state.storeName?escapeHtml(state.storeName):'CashBook')+'</div><div class="statement-sub">كشف حساب زبون</div></div>';
   html += '<div class="statement-cust">'+escapeHtml(c.name)+'</div>';
   var codesLine = [];
   getCodes(c,'mtn').forEach(function(x){ codesLine.push('MTN'+(x.label?' ('+x.label+')':'')+': '+x.code); });
@@ -105,7 +105,7 @@ function exportStatementAs(type){
   var c = state.customers.find(function(x){ return x.id === state.activeCustomerId; });
   if(!c) return;
   var node = buildStatementNode(c);
-  html2canvas(node, {backgroundColor:'#0c1a30', scale:2}).then(function(canvas){
+  html2canvas(node, {backgroundColor:'#1b1c1f', scale:2}).then(function(canvas){
     document.body.removeChild(node);
     var safeName = c.name.replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g,'-');
     if(type === 'image'){
