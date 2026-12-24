@@ -1,24 +1,48 @@
-// كل ما تعمل تعديل جوهري على index.html، غيّر الرقم هون (مثلاً v4, v5...)
-// عشان يتحدث الكاش عند المستخدمين تلقائياً.
-var CACHE_NAME = 'abu-basel-cache-v4';
+// مع كل تعديل على أي ملف: غيّر رقم النسخة هون، وبنفس الوقت بدّل ?v=
+// لنفس الرقم جنب كل ملف بـ index.html. هيك كل الأجهزة بتاخد النسخة الجديدة كاملة.
+var VERSION = 5;
+var CACHE_NAME = 'abu-basel-cache-v' + VERSION;
 
-var APP_SHELL = [
-  './index.html',
-  './manifest.json',
-  './icon-192.png'
+// ملفات التطبيق: إذا وحدة منها ما نزلت، بتضل النسخة القديمة شغّالة كاملة.
+var APP_SHELL = ['./index.html', './manifest.json', './icons/app-192.png'].concat([
+  './css/style.css',
+  './js/config.js',
+  './js/ui-prefs.js',
+  './js/helpers.js',
+  './js/sync.js',
+  './js/customers.js',
+  './js/accounts.js',
+  './js/days.js',
+  './js/categories.js',
+  './js/profit.js',
+  './js/calculator.js',
+  './js/settings.js',
+  './js/statement.js',
+  './js/backup.js',
+  './js/render.js',
+  './js/events.js',
+  './js/auth.js',
+  './js/devices.js',
+  './js/start.js'
+].map(function(f){ return f + '?v=' + VERSION; })).concat([
+  // بدون هدول التطبيق ما بيفتح أوفلاين
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'
+]);
+// مكتبات التصدير والاستيراد: إذا ما نزلت هلق، بتنزل وقت الحاجة.
+var EXTRAS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.min.js'
 ];
 
 self.addEventListener('install', function(event){
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache){
-      // نحفظ كل ملف لحاله بدل addAll، عشان لو ملف واحد فشل (مثلاً
-      // مش موجود) ما يوقف حفظ باقي الملفات كلها.
-      return Promise.all(APP_SHELL.map(function(url){
-        return cache.add(url).catch(function(err){
-          console.error('sw: تعذر حفظ', url, err);
-        });
-      }));
+      EXTRAS.forEach(function(url){ cache.add(url).catch(function(){}); });
+      return cache.addAll(APP_SHELL.map(function(url){ return new Request(url, {cache:'reload'}); }));
     })
   );
 });
