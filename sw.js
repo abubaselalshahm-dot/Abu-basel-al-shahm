@@ -1,6 +1,6 @@
 // كل ما تعمل تعديل جوهري على index.html، غيّر الرقم هون (مثلاً v4, v5...)
 // عشان يتحدث الكاش عند المستخدمين تلقائياً.
-var CACHE_NAME = 'abu-basel-cache-v3';
+var CACHE_NAME = 'abu-basel-cache-v4';
 
 var APP_SHELL = [
   './index.html',
