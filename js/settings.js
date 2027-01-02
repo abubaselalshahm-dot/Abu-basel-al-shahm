@@ -139,7 +139,7 @@ function renderSettingsPage(){
   html += menuGroup('', [
     menuRow('id="openAppInfo"','info',en?'App Info':'معلومات التطبيق'),
     menuRow('id="logoutBtn"','logout',t('logout'),'','danger')]);
-  return html + '</div>';
+  return html + '<div class="by" dir="ltr">Developed by <b>Basel Akkad</b></div></div>';
 }
 
 function renderConfirmSheet(){

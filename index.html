@@ -15,9 +15,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.min.js"></script>
 
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
+<div id="splash" dir="ltr"><img src="icons/cashbook-192.png" alt=""><b>CashBook</b><span>Developed by <strong>Basel Akkad</strong></span></div>
 
 <div id="passGate" class="gate" style="z-index:999;">
   <img src="icons/cashbook-192.png" alt="">
@@ -25,6 +26,7 @@
   <div class="gate-sub">سجّل الدخول بحساب Google للمتابعة</div>
   <button id="googleSignInBtn" class="gate-btn">تسجيل الدخول بحساب Google</button>
   <div id="passError" class="gate-err">صار خطأ بتسجيل الدخول، جرب مرة تانية</div>
+  <div class="by" dir="ltr">Developed by <b>Basel Akkad</b></div>
 </div>
 
 <div id="fpGate" class="gate" style="z-index:998;">
@@ -33,6 +35,7 @@
   <button id="fpRetryBtn" class="gate-btn">حاول مرة تانية</button>
   <button id="fpSkipBtn" class="gate-link">تعذّر التحقق؟ سجّل دخول من جديد</button>
   <div id="fpError" class="gate-err">تعذّر التحقق بالبصمة، جرب مرة تانية</div>
+  <div class="by" dir="ltr">Developed by <b>Basel Akkad</b></div>
 </div>
 
 <div id="app" class="app"><div class="loading">جارِ التحميل…</div></div>
@@ -40,23 +43,23 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="js/config.js?v=7"></script>
-<script src="js/ui-prefs.js?v=7"></script>
-<script src="js/helpers.js?v=7"></script>
-<script src="js/sync.js?v=7"></script>
-<script src="js/customers.js?v=7"></script>
-<script src="js/accounts.js?v=7"></script>
-<script src="js/days.js?v=7"></script>
-<script src="js/categories.js?v=7"></script>
-<script src="js/profit.js?v=7"></script>
-<script src="js/calculator.js?v=7"></script>
-<script src="js/settings.js?v=7"></script>
-<script src="js/statement.js?v=7"></script>
-<script src="js/backup.js?v=7"></script>
-<script src="js/render.js?v=7"></script>
-<script src="js/events.js?v=7"></script>
-<script src="js/auth.js?v=7"></script>
-<script src="js/devices.js?v=7"></script>
-<script src="js/start.js?v=7"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/ui-prefs.js?v=8"></script>
+<script src="js/helpers.js?v=8"></script>
+<script src="js/sync.js?v=8"></script>
+<script src="js/customers.js?v=8"></script>
+<script src="js/accounts.js?v=8"></script>
+<script src="js/days.js?v=8"></script>
+<script src="js/categories.js?v=8"></script>
+<script src="js/profit.js?v=8"></script>
+<script src="js/calculator.js?v=8"></script>
+<script src="js/settings.js?v=8"></script>
+<script src="js/statement.js?v=8"></script>
+<script src="js/backup.js?v=8"></script>
+<script src="js/render.js?v=8"></script>
+<script src="js/events.js?v=8"></script>
+<script src="js/auth.js?v=8"></script>
+<script src="js/devices.js?v=8"></script>
+<script src="js/start.js?v=8"></script>
 </body>
 </html>
